@@ -1,0 +1,203 @@
+---
+/**
+ * ProductScroll — captura real do produto revelada pelo scroll.
+ *
+ * A imagem usada aqui é uma cópia anonimizada: nomes, telefones, fotos e
+ * mensagens foram borrados no próprio bitmap, não apenas ocultados por CSS.
+ */
+---
+
+<section class="product-scroll" data-product-scroll aria-label="Demonstração da plataforma Kora">
+  <div class="product-stage">
+    <div class="product-perspective">
+      <div class="product-frame" data-product-frame>
+        <div class="frame-camera" aria-hidden="true"></div>
+        <div class="app-window">
+          <img
+            src="/kora-inbox-anonymized.png"
+            alt="Painel de atendimento Kora com dados pessoais anonimizados"
+            width="1728"
+            height="910"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .product-scroll {
+    position: relative;
+    height: 105vh;
+    min-height: 760px;
+    margin-top: 0;
+    margin-bottom: -14rem;
+    background:
+      radial-gradient(circle at 50% 56%, rgb(0 74 221 / .10), transparent 34%),
+      linear-gradient(180deg, var(--color-paper) 0%, #f5f7ff 54%, #fff 100%);
+  }
+
+  .product-scroll::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: .035;
+    background-image:
+      linear-gradient(to right, #0b1020 1px, transparent 1px),
+      linear-gradient(to bottom, #0b1020 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 78%, transparent);
+    pointer-events: none;
+  }
+
+  .product-stage {
+    position: sticky;
+    top: 4.5rem;
+    height: calc(100vh - 4.5rem);
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 1.5rem 1.5rem 3.5rem;
+    /* A sombra precisa ultrapassar o frame sem ser recortada. */
+    overflow: visible;
+  }
+
+  .product-perspective {
+    position: relative;
+    z-index: 1;
+    /* Reserva uma faixa limpa abaixo do painel para a sombra desaparecer. */
+    width: min(1120px, 92vw, calc((100vh - 335px) * 1.898));
+    min-width: 660px;
+    margin: 0 auto;
+    perspective: 1400px;
+    perspective-origin: 50% 20%;
+  }
+
+  .product-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1728 / 910;
+    padding: 9px;
+    border-radius: 25px;
+    background: linear-gradient(145deg, #273042, #0b1020 48%, #1c2433);
+    border: 1px solid rgb(255 255 255 / .26);
+    box-shadow:
+      0 12px 22px rgb(2 6 23 / .13),
+      0 26px 46px -30px rgb(2 6 23 / .24),
+      0 0 0 1px rgb(2 6 23 / .18);
+    transform: rotateX(16deg) scale(.88);
+    transform-origin: 50% 0%;
+    will-change: transform, box-shadow;
+  }
+
+  .frame-camera {
+    position: absolute;
+    z-index: 5;
+    top: 3px;
+    left: 50%;
+    translate: -50% 0;
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: #020617;
+  }
+
+  .app-window {
+    height: 100%;
+    overflow: hidden;
+    border-radius: 17px;
+    background: #f8fafc;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2);
+  }
+
+  .app-window img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 900px) {
+    .product-scroll { height: 100vh; min-height: 680px; margin-top: 0; margin-bottom: -12rem; }
+    .product-stage { min-height: 620px; padding-inline: 1rem; }
+    .product-perspective {
+      width: min(920px, 96vw, calc((100vh - 320px) * 1.898));
+      min-width: 0;
+    }
+    .product-frame { padding: 7px; border-radius: 20px; }
+    .app-window { border-radius: 14px; }
+  }
+
+  @media (max-width: 640px) {
+    .product-scroll { height: 70vh; min-height: 560px; margin-top: 0; margin-bottom: -16rem; }
+    .product-stage {
+      justify-content: flex-start;
+      top: 4rem;
+      height: calc(100vh - 4rem);
+      min-height: 560px;
+      padding-top: 1.25rem;
+      padding-bottom: 2.5rem;
+    }
+    .product-perspective {
+      width: 100vw;
+      margin-left: -1rem;
+    }
+    .product-frame { transform-origin: 50% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .product-frame { transform: none !important; }
+  }
+</style>
+
+<script>
+  const productSections = document.querySelectorAll<HTMLElement>("[data-product-scroll]")
+
+  productSections.forEach((section) => {
+    const frame = section.querySelector<HTMLElement>("[data-product-frame]")
+    if (!frame) return
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let ticking = false
+
+    const clamp = (value: number) => Math.min(1, Math.max(0, value))
+    const easeInOut = (value: number) => value * value * (3 - 2 * value)
+
+    const render = () => {
+      ticking = false
+      if (reduceMotion.matches) {
+        frame.style.transform = "none"
+        return
+      }
+
+      const rect = section.getBoundingClientRect()
+      const travel = Math.max(1, section.offsetHeight - window.innerHeight)
+      // Começa quando o painel entra na região central, não só ao tocar o topo.
+      const triggerPoint = window.innerHeight * 0.68
+      const progress = clamp((triggerPoint - rect.top) / (travel + triggerPoint))
+      const eased = easeInOut(progress)
+      const mobile = window.innerWidth <= 640
+      const startScale = mobile ? 0.78 : 0.88
+      const startRotate = mobile ? 11 : 16
+      const scale = startScale + (1 - startScale) * eased
+      const rotate = startRotate * (1 - eased)
+
+      frame.style.transform = `rotateX(${rotate.toFixed(2)}deg) scale(${scale.toFixed(4)})`
+      frame.style.boxShadow = `0 ${12 + 6 * eased}px ${22 + 8 * eased}px rgba(2, 6, 23, ${0.13 + 0.03 * eased}), 0 ${26 + 8 * eased}px 48px -30px rgba(2, 6, 23, ${0.22 + 0.05 * eased}), 0 0 0 1px rgba(2, 6, 23, .18)`
+    }
+
+    const requestRender = () => {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(render)
+    }
+
+    render()
+    window.addEventListener("scroll", requestRender, { passive: true })
+    window.addEventListener("resize", requestRender, { passive: true })
+    reduceMotion.addEventListener("change", requestRender)
+  })
+</script>

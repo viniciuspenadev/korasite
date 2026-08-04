@@ -8,6 +8,7 @@ const SITE = "https://www.omnikora.com.br"
 const staticPages: { path: string; priority: string; changefreq: string }[] = [
   { path: "/",                                    priority: "1.0", changefreq: "daily" },
   { path: "/recursos/",                           priority: "0.9", changefreq: "weekly" },
+  { path: "/recursos/automacoes/",                priority: "0.9", changefreq: "weekly" },
   { path: "/recursos/multiatendimento-whatsapp/", priority: "0.9", changefreq: "weekly" },
   { path: "/recursos/agendamento-whatsapp/",      priority: "0.9", changefreq: "weekly" },
   { path: "/recursos/crm-whatsapp/",              priority: "0.9", changefreq: "weekly" },
