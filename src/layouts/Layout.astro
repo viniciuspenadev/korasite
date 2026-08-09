@@ -19,6 +19,8 @@ const {
 } = Astro.props
 
 const canonical = new URL(Astro.url.pathname, Astro.site).toString()
+const metaPixelId = import.meta.env.PUBLIC_META_PIXEL_ID?.trim() || "1390894629657780"
+const hasMetaPixel = Boolean(metaPixelId && /^\d+$/.test(metaPixelId))
 ---
 
 <!doctype html>
@@ -114,9 +116,56 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString()
 
       gtag('config', 'G-5MYZSHWHNZ');
     </script>
+
+    <!-- Meta Pixel — o ID público é injetado no build por PUBLIC_META_PIXEL_ID. -->
+    {hasMetaPixel && (
+      <script is:inline define:vars={{ metaPixelId }}>
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', metaPixelId);
+        fbq('track', 'PageView');
+      </script>
+    )}
   </head>
   <body class="bg-[var(--color-paper)] text-slate-900 antialiased">
+    {hasMetaPixel && (
+      <noscript>
+        <img
+          height="1"
+          width="1"
+          style="display:none"
+          alt=""
+          src={`https://www.facebook.com/tr?id=${metaPixelId}&ev=PageView&noscript=1`}
+        />
+      </noscript>
+    )}
+
     <slot />
+
+    <!-- Conversão principal: clique em qualquer CTA que abre o WhatsApp. -->
+    {hasMetaPixel && (
+      <script is:inline>
+        document.addEventListener('click', function (event) {
+          var target = event.target;
+          if (!(target instanceof Element)) return;
+
+          var link = target.closest('a[href*="wa.me/"]');
+          if (!link || typeof window.fbq !== 'function') return;
+
+          window.fbq('track', 'Contact', {
+            content_name: 'WhatsApp CTA',
+            content_category: 'WhatsApp',
+            page_path: window.location.pathname
+          });
+        });
+      </script>
+    )}
 
     <!-- Reveal genérico: revela qualquer [data-reveal] ao entrar no viewport.
          Mora no Layout (não num componente) pra não quebrar se uma seção for

@@ -23,6 +23,12 @@ RUN npm install --no-audit --no-fund
 
 # Copia o resto do código e builda o site estático em /app/dist
 COPY . .
+
+# O Meta Pixel é injetado no HTML durante o build do Astro. O ID do Pixel/
+# conjunto de dados é público; tokens da Conversions API nunca entram no frontend.
+ARG PUBLIC_META_PIXEL_ID=1390894629657780
+ENV PUBLIC_META_PIXEL_ID=${PUBLIC_META_PIXEL_ID}
+
 RUN npm run build
 
 
