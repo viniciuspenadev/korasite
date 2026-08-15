@@ -11,14 +11,15 @@ interface Props {
 }
 
 const {
-  title       = "CRM e Atendimento no WhatsApp com IA | Kora",
-  description = "Plataforma de atendimento e CRM no WhatsApp: multiatendimento, funil de vendas, agendamento e IA num só lugar. Vários atendentes, um número. Peça uma demonstração.",
+  title       = "CRM para WhatsApp com Multiatendimento e IA | Kora",
+  description = "Atendimento e CRM no WhatsApp: multiatendimento, funil de vendas, agendamento e IA num só lugar. Vários atendentes, um número. Peça uma demonstração.",
   ogImage     = "/og.png",
   ogType      = "website",
   breadcrumbs,
 } = Astro.props
 
 const canonical = new URL(Astro.url.pathname, Astro.site).toString()
+const siteRoot = new URL("/", Astro.site).toString()
 const metaPixelId = import.meta.env.PUBLIC_META_PIXEL_ID?.trim() || "1390894629657780"
 const hasMetaPixel = Boolean(metaPixelId && /^\d+$/.test(metaPixelId))
 ---
@@ -76,36 +77,45 @@ const hasMetaPixel = Boolean(metaPixelId && /^\d+$/.test(metaPixelId))
 
     <link rel="icon" type="image/png" href="/logo_kora_curto.png" />
 
-    <!-- SEO Schema Markup (JSON-LD) -->
-    <script type="application/ld+json" is:inline set:html={`
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "Organization",
-            "@id": "${canonical}#organization",
-            "name": "Kora",
-            "url": "${canonical}",
-            "logo": "${new URL('/logo_kora_curto.png', Astro.site).toString()}",
-            "sameAs": [
-              "https://www.instagram.com/kora_app"
-            ]
-          },
-          {
-            "@type": "SoftwareApplication",
-            "name": "Kora",
-            "applicationCategory": "BusinessApplication",
-            "operatingSystem": "WebBrowser",
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "BRL"
-            },
-            "description": "${description}"
-          }
-        ]
-      }
-    `} />
+    <!-- SEO Schema Markup (JSON-LD).
+         IMPORTANTE: @id e url da Organization apontam pra RAIZ do site, não pra
+         página atual. Se apontarem pro canonical, cada página declara uma
+         organização diferente e o Google não consolida a entidade. -->
+    <script type="application/ld+json" is:inline set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": `${siteRoot}#organization`,
+          name: BRAND.name,
+          url: siteRoot,
+          logo: new URL("/logo_kora_curto.png", Astro.site).toString(),
+          description: BRAND.tagline,
+          areaServed: { "@type": "Country", name: "Brasil" },
+          sameAs: [BRAND.instagram, BRAND.linkedin],
+        },
+        {
+          "@type": "WebSite",
+          "@id": `${siteRoot}#website`,
+          url: siteRoot,
+          name: BRAND.name,
+          inLanguage: "pt-BR",
+          publisher: { "@id": `${siteRoot}#organization` },
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": `${siteRoot}#software`,
+          name: BRAND.name,
+          applicationCategory: "BusinessApplication",
+          applicationSubCategory: "CRM",
+          operatingSystem: "Web",
+          inLanguage: "pt-BR",
+          url: siteRoot,
+          publisher: { "@id": `${siteRoot}#organization` },
+          description,
+        },
+      ],
+    })} />
 
     <!-- Google tag (gtag.js) -->
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-5MYZSHWHNZ"></script>

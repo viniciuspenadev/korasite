@@ -2,11 +2,11 @@
 import Layout from "@/layouts/Layout.astro"
 import Nav from "@/components/Nav.astro"
 import Footer from "@/components/Footer.astro"
-import { waLink } from "@/lib/brand"
+import { BRAND, waLink } from "@/lib/brand"
 
-const title = "Automação para Instagram, WhatsApp e Site | Kora"
+const title = "Automação para Instagram, WhatsApp e site | Kora"
 const description =
-  "Crie fluxos de automação para Instagram, WhatsApp e widget do site. Responda, qualifique leads e encaminhe conversas para sua equipe com a Kora."
+  "Automação para Instagram, WhatsApp e site: fluxos que respondem na hora, coletam nome e telefone e entregam a conversa pro seu time. Alternativa ao ManyChat."
 
 const breadcrumbs = [
   { name: "Início", url: new URL("/", Astro.site).toString() },
@@ -14,29 +14,74 @@ const breadcrumbs = [
   { name: "Automações", url: new URL(Astro.url.pathname, Astro.site).toString() },
 ]
 
-const channels = [
-  { id: "instagram", name: "Instagram", kicker: "Comentário → Direct", text: "Inicie jornadas quando o interesse ainda está quente." },
-  { id: "whatsapp", name: "WhatsApp", kicker: "Conversa → Próxima etapa", text: "Receba, qualifique e direcione contatos com contexto." },
-  { id: "widget", name: "Widget para site", kicker: "Visita → Oportunidade", text: "Transforme dúvidas no site em conversas acionáveis." },
+const icons: Record<string, string> = {
+  whatsapp: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.07-.12-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88"/></svg>`,
+  instagram: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.64.07-4.85.07s-3.58-.01-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16M12 0C8.74 0 8.33.01 7.05.07 2.7.27.27 2.69.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.2 4.36 2.62 6.78 6.98 6.98C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.2-4.35-2.62-6.78-6.98-6.98C15.67.01 15.26 0 12 0m0 5.84A6.16 6.16 0 1 0 12 18.16 6.16 6.16 0 0 0 12 5.84m0 10.16A4 4 0 1 1 12 8a4 4 0 0 1 0 8m6.41-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88"/></svg>`,
+  site: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="14" rx="2"/><path d="M2.5 8h19M6 21h12"/></svg>`,
+}
+
+/* Gatilhos: as três portas de entrada de um fluxo. */
+const entradas = [
+  { ch: "instagram", color: "#E1306C", canal: "Instagram", gatilho: "Comentário ou Direct", ex: '"quero" no comentário do post' },
+  { ch: "whatsapp",  color: "#25D366", canal: "WhatsApp",  gatilho: "Mensagem recebida",    ex: 'um "oi" fora do horário' },
+  { ch: "site",      color: "#004add", canal: "Site",      gatilho: "Visita no widget",     ex: "dúvida na página de preços" },
 ]
 
-const capabilities = [
-  { n: "01", title: "Mensagens e mídias", text: "Envie textos com variáveis, imagens, vídeos, áudios e documentos ao longo do fluxo." },
-  { n: "02", title: "Menus e escolhas", text: "Apresente caminhos claros e ramifique a jornada de acordo com cada resposta." },
-  { n: "03", title: "Coleta de dados", text: "Faça perguntas e guarde as informações necessárias para qualificar o contato." },
-  { n: "04", title: "Condições e desvios", text: "Defina regras para adaptar a próxima ação ao contexto de cada conversa." },
-  { n: "05", title: "Espera e horários", text: "Organize prazos, retornos e comportamentos dentro ou fora do horário comercial." },
-  { n: "06", title: "Agendamento e handoff", text: "Ofereça horários ou entregue a conversa à equipe quando uma pessoa precisar assumir." },
+/* Passos do construtor: mesmos nomes e descrições do Kora Studio. */
+const blocos = [
+  { grupo: "Enviar", itens: [
+    { nome: "Mensagem", desc: "texto pro cliente, com variáveis" },
+    { nome: "Enviar mídia", desc: "imagem, vídeo, áudio ou documento" },
+    { nome: "Enviar template", desc: "aprovado pela Meta, reabre a janela de 24h" },
+    { nome: "Disparar no WhatsApp", desc: "leva a conversa pro número do contato" },
+  ]},
+  { grupo: "Perguntar & coletar", itens: [
+    { nome: "Menu", desc: "oferece opções e ramifica pela escolha" },
+    { nome: "Coletar dado", desc: "pergunta, espera e guarda a resposta" },
+    { nome: "Agendar", desc: "oferece horários e marca na agenda" },
+  ]},
+  { grupo: "Lógica & desvio", itens: [
+    { nome: "Condição", desc: "checa um fato do contato → sim / não" },
+    { nome: "Desviar (switch)", desc: "ramifica pelo valor de uma variável" },
+    { nome: "Esperar", desc: "segura o fluxo e desvia se o cliente voltar" },
+    { nome: "Horário comercial", desc: "caminho diferente dentro e fora do expediente" },
+  ]},
 ]
 
 const faqs = [
-  { q: "O que é automação para Instagram?", a: "É uma jornada de mensagens iniciada por uma interação permitida no Instagram, como um comentário ou uma mensagem. O fluxo pode responder, apresentar opções, coletar dados e direcionar o contato para a próxima etapa." },
-  { q: "A Kora pode enviar uma mensagem no Direct depois de um comentário?", a: "Sim. Quando o gatilho de comentários está habilitado e configurado para a conta, a automação pode iniciar uma conversa privada e conduzir o contato pelo fluxo definido." },
-  { q: "É possível automatizar o atendimento no WhatsApp?", a: "Sim. A Kora permite configurar etapas automáticas de recepção, coleta de dados, qualificação e encaminhamento. Templates e mensagens fora da janela de atendimento seguem as regras da Meta." },
-  { q: "Como funciona o widget de atendimento para site?", a: "O widget recebe o visitante dentro do site, faz perguntas iniciais e pode encaminhar a conversa para o WhatsApp ou para a equipe, de acordo com a jornada configurada." },
-  { q: "Preciso saber programar para criar os fluxos?", a: "Não para montar a jornada. O construtor é visual: você conecta mensagens, menus, condições e ações. A instalação do widget ou integrações específicas pode precisar de apoio técnico, dependendo do site." },
-  { q: "A automação substitui o atendimento humano?", a: "Não. Ela resolve etapas repetitivas e reúne contexto. Quando a conversa exige uma pessoa, a equipe pode continuar o atendimento com as informações já coletadas." },
-  { q: "A Kora é uma alternativa ao ManyChat?", a: "A Kora pode ser avaliada por empresas que procuram automações para Instagram, WhatsApp e site conectadas ao atendimento. A comparação ideal considera gatilhos, canais, operação da equipe e limites necessários para cada negócio." },
+  { q: "O que é automação para Instagram?",
+    a: "É uma jornada de mensagens que começa numa interação permitida pelo Instagram, como um comentário no post ou uma mensagem no Direct. A partir daí o fluxo responde, oferece opções, coleta informações e leva o contato para a próxima etapa." },
+  { q: "A Kora pode mandar mensagem no Direct depois de um comentário?",
+    a: "Sim. Com o gatilho de comentários habilitado para a conta, a automação abre a conversa no Direct e conduz o contato pelo fluxo que você montou, inclusive por palavra-chave: quem comentou coisas diferentes recebe respostas diferentes." },
+  { q: "Dá para automatizar o atendimento no WhatsApp?",
+    a: "Sim: recepção, coleta de dados, qualificação, agendamento e encaminhamento para o time. Mensagens fora da janela de 24 horas seguem as regras da Meta e precisam de template aprovado, e o passo Enviar template existe justamente para isso." },
+  { q: "Como funciona o widget de atendimento para site?",
+    a: "O widget recebe o visitante dentro do site, pergunta o nome e o WhatsApp, e pode iniciar a conversa no número do contato ou entregá-la para a equipe no Inbox, com tudo que já foi respondido junto." },
+  { q: "Preciso saber programar para criar os fluxos?",
+    a: "Para montar a jornada, não: você empilha passos numa tela visual e conecta as saídas. Instalar o widget no site é colar um script, e se o seu site for feito por uma agência provavelmente é ela quem faz." },
+  { q: "A automação substitui o atendimento humano?",
+    a: "Não, e a Kora não é montada para isso. O fluxo resolve o repetitivo e reúne contexto; quando a conversa precisa de uma pessoa, ela cai no Inbox com o histórico e os dados já coletados." },
+  { q: "A Kora é uma alternativa ao ManyChat?",
+    a: "É uma opção para quem quer automação de Instagram, WhatsApp e site conectada ao atendimento no mesmo produto, em português e com cobrança em real. A comparação justa olha os gatilhos disponíveis, o que acontece depois que o fluxo termina e onde o time atende essa conversa." },
+  { q: "Qual a diferença entre a Kora e o BotConversa?",
+    a: "Os dois são brasileiros e cobrem automação de WhatsApp. A diferença que costuma pesar é o alcance: na Kora, Instagram, WhatsApp e widget do site entram no mesmo construtor, e o mesmo produto traz inbox multiatendimento, funil de vendas e agenda. Confirme os recursos atuais de cada ferramenta antes de decidir." },
+  { q: "A Kora substitui o Kommo?",
+    a: "Depende do que você usa hoje. O Kommo vem do lado do CRM e conecta mensageiros ao funil; a Kora nasce no atendimento e traz o funil junto, com o card do CRM sendo a própria conversa do WhatsApp. Se o seu time precisa atender e vender no mesmo número, vale comparar os dois lado a lado." },
+  { q: "Quanto custa a automação da Kora?",
+    a: "O plano varia conforme canais, volume e tamanho da equipe, e a cobrança é em real. Numa demonstração a gente monta um fluxo com o seu caso e apresenta o plano que cobre essa operação." },
+]
+
+/* Comparativo honesto: a coluna do meio é a pergunta a fazer para QUALQUER
+   ferramenta (ManyChat, BotConversa, Kommo...), a da direita é a resposta da Kora.
+   Evita afirmar recursos de terceiros, que mudam sem aviso. */
+const comparativo = [
+  { dim: "Canais",     pergunta: "Instagram, WhatsApp e site entram no mesmo fluxo?", kora: "Os três gatilhos, um construtor só" },
+  { dim: "Depois do fluxo", pergunta: "Onde a conversa cai quando a automação termina?", kora: "No Inbox, com o histórico junto" },
+  { dim: "Equipe",     pergunta: "Vários atendentes no mesmo número, sem misturar cliente?", kora: "Multiatendimento com privacidade e visão do gestor" },
+  { dim: "Funil",      pergunta: "O negócio anda junto da conversa ou em outra tela?", kora: "O card do CRM é a própria conversa" },
+  { dim: "Agenda",     pergunta: "O fluxo consegue marcar horário sozinho?", kora: "Passo Agendar, dentro do fluxo" },
+  { dim: "Idioma",     pergunta: "Produto, suporte e implantação em português?", kora: "Tudo em português, com time no Brasil" },
+  { dim: "Cobrança",   pergunta: "Em real ou em dólar?", kora: "Em real" },
 ]
 
 const faqSchema = {
@@ -53,226 +98,268 @@ const faqSchema = {
 <Layout title={title} description={description} ogType="article" ogImage="/recursos/automacoes/automacao-instagram-kora.webp" breadcrumbs={breadcrumbs}>
   <Nav />
 
-  <main id="conteudo">
-    <header class="au-hero">
-      <div class="au-hero-grid" aria-hidden="true"></div>
-      <div class="au-glow au-glow-a" aria-hidden="true"></div>
-      <div class="au-glow au-glow-b" aria-hidden="true"></div>
-
-      <div class="au-shell au-hero-layout">
-        <div class="au-hero-copy" data-reveal>
-          <nav class="au-breadcrumb" aria-label="Trilha de navegação">
-            <a href="/">Início</a><span aria-hidden="true">/</span><a href="/recursos">Recursos</a><span aria-hidden="true">/</span><span>Automações</span>
-          </nav>
-          <span class="au-eyebrow"><span></span> Instagram · WhatsApp · Site</span>
-          <h1>Automação que transforma <em>interações em conversas.</em></h1>
-          <p>
-            Crie fluxos visuais para responder, coletar dados, qualificar contatos e encaminhar oportunidades — do Instagram ao WhatsApp, passando pelo seu site.
-          </p>
-          <div class="au-actions">
-            <a class="au-button au-button-primary" href={waLink("Quero conhecer as automações da Kora para Instagram, WhatsApp e site.")} target="_blank" rel="noopener noreferrer">
-              Quero conhecer as automações
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-            </a>
-            <a class="au-button au-button-ghost" href="#como-funciona">Ver como funciona</a>
-          </div>
-          <p class="au-proofline"><span>Sem código</span><span>Fluxos visuais</span><span>Handoff humano</span></p>
-        </div>
-
-        <div class="au-hero-visual" data-reveal>
-          <div class="au-browser au-browser-dark">
-            <div class="au-browserbar"><i></i><i></i><i></i><span>Automações · Kora Studio</span></div>
-            <img src="/recursos/automacoes/automacao-instagram-kora.webp" width="1725" height="912" alt="Fluxo visual de automação para comentários e mensagens no Instagram na Kora" fetchpriority="high" decoding="async" />
-          </div>
-          <div class="au-flow-tag au-flow-tag-a"><b>1</b><span>Comentário<br/>recebido</span></div>
-          <div class="au-flow-tag au-flow-tag-b"><b>2</b><span>Jornada<br/>personalizada</span></div>
-          <div class="au-flow-tag au-flow-tag-c"><b>3</b><span>Resposta<br/>automática</span></div>
-        </div>
+  <header style="background:#0b0c1e" class="relative pt-40 pb-28 overflow-hidden text-center px-6">
+    <div class="absolute inset-0 z-0 pointer-events-none">
+      <div class="absolute inset-0 opacity-[0.05]" style="background-image:linear-gradient(to right,#fff 1px,transparent 1px),linear-gradient(to bottom,#fff 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 60% 50% at 50% 0%,#000 30%,transparent 100%)"></div>
+    </div>
+    <div class="relative z-10 max-w-3xl mx-auto">
+      <span class="inline-flex items-center gap-2 mb-6 text-xs font-bold tracking-[0.18em] uppercase px-3.5 py-1.5 rounded-full text-primary-300 bg-primary-500/10 border border-primary-400/25">
+        <span class="size-1.5 rounded-full bg-primary-400"></span>Recurso
+      </span>
+      <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.05] tracking-tight text-white">
+        Do comentário ao cliente<br />sem ninguém <span class="text-primary-400">digitando.</span>
+      </h1>
+      <p class="text-lg text-slate-300/90 mt-7 leading-relaxed max-w-xl mx-auto">
+        Fluxos que atendem no Instagram, no WhatsApp e no seu site: respondem na hora,
+        perguntam o que importa e entregam a conversa pro time com tudo já anotado.
+      </p>
+      <div class="mt-9 flex items-center justify-center gap-4 flex-wrap">
+        <a href={waLink("Quero conhecer as automações da Kora para Instagram, WhatsApp e site.")} target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-500 text-white font-semibold px-6 py-3.5 rounded-xl text-sm transition-colors ring-1 ring-inset ring-white/15">
+          <span class="au-btn-ic" set:html={icons.whatsapp} />
+          Solicitar demonstração
+        </a>
+        <a href="/recursos/atendimento-ia-whatsapp" class="text-slate-300 hover:text-white text-sm font-semibold transition-colors">Ver atendente com IA →</a>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="au-definition" aria-labelledby="definition-title">
-      <div class="au-shell au-definition-grid" data-reveal>
-        <p class="au-section-label">Em poucas palavras</p>
-        <div>
-          <h2 id="definition-title">O que são as Automações da Kora?</h2>
-          <p>As Automações da Kora são jornadas de atendimento e vendas acionadas por interações no Instagram, no WhatsApp ou no widget do seu site. Cada fluxo pode combinar mensagens, menus, coleta de dados, condições, esperas e encaminhamento para atendimento humano.</p>
-        </div>
+  <main style="background:#fff" class="pb-24">
+    <article class="au-prose max-w-3xl mx-auto px-6 pt-16">
+
+      <p class="au-lead">
+        Alguém comenta "quero" no seu post às onze da noite. Um visitante abre o site no
+        domingo. Um lead manda "oi" e some. Nos três casos existe uma janela curta em que
+        a pessoa ainda quer falar com você, e ela fecha rápido. As automações da Kora
+        ocupam essa janela: <strong>o fluxo responde, pergunta o que importa e organiza</strong>;
+        seu time entra quando a conversa vale uma pessoa.
+      </p>
+
+      <h2>Três portas de entrada, um fluxo só</h2>
+      <p>
+        O gatilho muda, o resto não. Comentário no Instagram, mensagem no WhatsApp e
+        visitante no widget do site entram no <strong>mesmo construtor</strong>. Dali em
+        diante você monta a conversa do mesmo jeito, com os mesmos passos.
+      </p>
+
+      <!-- VISUAL A: as três entradas -->
+      <div class="au-entries">
+        {entradas.map((e) => (
+          <div class="au-entry">
+            <span class="au-entry-ic" style={`color:${e.color}`} set:html={icons[e.ch]} />
+            <b>{e.canal}</b>
+            <span class="au-entry-tr">{e.gatilho}</span>
+            <em>{e.ex}</em>
+          </div>
+        ))}
+        <p class="au-entries-foot"><span></span>todos caem no mesmo fluxo<span></span></p>
       </div>
-    </section>
 
-    <nav class="au-channel-nav" aria-label="Canais de automação">
-      <div class="au-shell au-channel-grid">
-        {channels.map((channel, index) => (
-          <a href={`#${channel.id}`} class="au-channel-card" data-reveal>
-            <span class="au-channel-index">0{index + 1}</span>
-            <span><b>{channel.name}</b><small>{channel.kicker}</small></span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-          </a>
+      <h2>O comentário vira Direct em segundos</h2>
+      <p>
+        Quem comenta está com a intenção quente. A automação reconhece a
+        <strong> palavra-chave</strong>, abre a conversa no Direct, oferece um
+        <strong> menu</strong> de caminhos e ramifica a partir da escolha: cada opção
+        segue para uma mensagem diferente.
+      </p>
+
+      <!-- VISUAL B: fluxo real do Instagram (recorte do Kora Studio) -->
+      <figure class="au-wide">
+        <div class="au-scroll">
+          <div class="au-panel au-crop au-crop--ig">
+            <img src="/recursos/automacoes/automacao-instagram-kora.webp" width="1725" height="912"
+              loading="lazy" decoding="async"
+              alt="Fluxo no Kora Studio com entrada por comentário no Instagram, um menu com duas opções e uma mensagem para cada caminho" />
+          </div>
+        </div>
+        <figcaption>Fluxo real no Kora Studio: entrada por comentário, menu com duas opções, uma mensagem para cada caminho.</figcaption>
+      </figure>
+
+      <p>
+        Quem escolheu "desconto" não recebe o mesmo texto de quem escolheu "saber mais".
+        É essa diferença que faz a conversa parecer atendimento, e não um robô repetindo
+        o mesmo parágrafo pra todo mundo.
+      </p>
+
+      <h2>Os blocos que montam o fluxo</h2>
+      <p>
+        Você não escreve código: <strong>empilha passos</strong>. Cada passo entra
+        logo depois do anterior, e o fluxo inteiro fica visível de uma vez.
+      </p>
+
+      <!-- VISUAL C: catálogo de passos, agrupado como no construtor -->
+      <div class="au-blocks">
+        {blocos.map((g) => (
+          <div class="au-bgroup">
+            <h3>{g.grupo}</h3>
+            <ul>
+              {g.itens.map((i) => (
+                <li><b>{i.nome}</b><span>{i.desc}</span></li>
+              ))}
+            </ul>
+          </div>
         ))}
       </div>
-    </nav>
 
-    <section id="instagram" class="au-section au-section-instagram">
-      <div class="au-shell au-split">
-        <div class="au-copy" data-reveal>
-          <span class="au-kicker au-kicker-instagram">Instagram</span>
-          <h2>Do comentário ao Direct, automaticamente.</h2>
-          <p>Transforme o momento de interesse em uma conversa. A partir de um comentário ou mensagem, a Kora pode responder, apresentar opções, coletar informações e conduzir o contato para o próximo passo.</p>
-          <ul class="au-checklist">
-            <li><span></span><div><b>Comentário para Direct</b><small>Inicie uma conversa privada a partir de uma interação no conteúdo.</small></div></li>
-            <li><span></span><div><b>Palavras-chave e menus</b><small>Entregue caminhos diferentes de acordo com a intenção do contato.</small></div></li>
-            <li><span></span><div><b>Captação e qualificação</b><small>Faça perguntas antes de encaminhar a oportunidade para vendas.</small></div></li>
-          </ul>
-        </div>
-        <figure class="au-product-figure" data-reveal>
-          <div class="au-product-window">
-            <img src="/recursos/automacoes/automacao-instagram-kora.webp" width="1725" height="912" loading="lazy" decoding="async" alt="Fluxo visual que inicia em comentário do Instagram e ramifica respostas por opção" />
-          </div>
-          <figcaption>Gatilho de comentário, menu e mensagens conectados no mesmo fluxo.</figcaption>
-        </figure>
-      </div>
-    </section>
+      <h2>Do site pro WhatsApp, inclusive quando dá errado</h2>
+      <p>
+        O widget recebe o visitante, faz as perguntas iniciais e leva a conversa pro
+        WhatsApp dele. O detalhe que costuma faltar nas ferramentas é o outro lado:
+        <strong> o fluxo também trata o que não deu certo.</strong>
+      </p>
 
-    <section id="como-funciona" class="au-flow-section">
-      <div class="au-shell">
-        <div class="au-heading" data-reveal>
-          <p class="au-section-label">Uma jornada, ponta a ponta</p>
-          <h2>O fluxo trabalha. A conversa avança.</h2>
-          <p>Você define a lógica uma vez; a Kora executa cada etapa e chama a equipe quando o contato precisa de uma pessoa.</p>
-        </div>
-        <ol class="au-flowline" data-reveal>
-          <li><span>01</span><b>Gatilho</b><small>Comentário, mensagem ou visita ao site.</small></li>
-          <li><span>02</span><b>Entendimento</b><small>Menu, pergunta ou coleta de informação.</small></li>
-          <li><span>03</span><b>Decisão</b><small>Condição, desvio, espera ou horário.</small></li>
-          <li><span>04</span><b>Ação</b><small>Resposta, agendamento ou envio ao WhatsApp.</small></li>
-          <li><span>05</span><b>Equipe</b><small>Atendimento humano com contexto.</small></li>
-        </ol>
-      </div>
-    </section>
-
-    <section id="widget" class="au-section au-section-site">
-      <div class="au-shell au-split au-split-reverse">
-        <div class="au-copy" data-reveal>
-          <span class="au-kicker au-kicker-site">Widget para site</span>
-          <h2>Do site para o WhatsApp sem perder o contexto.</h2>
-          <p>Receba o visitante no momento da dúvida. O widget pode iniciar a conversa, coletar informações, identificar a necessidade e encaminhar o contato para o WhatsApp ou para sua equipe.</p>
-          <div class="au-inline-flow" aria-label="Etapas da automação do site">
-            <span>Visita</span><i>→</i><span>Recepção</span><i>→</i><span>Qualificação</span><i>→</i><span>WhatsApp ou time</span>
+      <!-- VISUAL D: fluxo real do widget do site (recorte do Kora Studio) -->
+      <figure class="au-wide">
+        <div class="au-scroll">
+          <div class="au-panel au-crop au-crop--site">
+            <img src="/recursos/automacoes/fluxo-whatsapp-widget-site-kora.webp" width="1727" height="911"
+              loading="lazy" decoding="async"
+              alt="Fluxo Recepção Site com espera de cinco minutos, coleta de dados e disparo no WhatsApp com saídas para enviado, sem WhatsApp e bloqueado" />
           </div>
         </div>
-        <figure class="au-product-figure" data-reveal>
-          <div class="au-product-window">
-            <img src="/recursos/automacoes/fluxo-whatsapp-widget-site-kora.webp" width="1727" height="911" loading="lazy" decoding="async" alt="Automação do widget do site com coleta de dados e encaminhamento para WhatsApp" />
+        <figcaption>Fluxo "Recepção Site": espera com desvio, coleta de dados e disparo no WhatsApp com três saídas.</figcaption>
+      </figure>
+
+      <p>
+        O passo <strong>Disparar no WhatsApp</strong> tem três saídas (<em>enviado</em>,
+        <em>sem WhatsApp</em> e <em>bloqueado</em>) e cada uma segue por um caminho seu.
+        O <strong>Esperar</strong> ramifica entre <em>no prazo</em> e <em>cliente voltou</em>,
+        então quem responde no meio do caminho não leva um "ainda está aí?" na cara.
+      </p>
+
+      <h2>A automação prepara, seu time fecha</h2>
+      <p>
+        No site, o fluxo pede o nome e o <strong>WhatsApp</strong>. Com o número na mão,
+        ele <strong>já chama a pessoa por lá sozinho</strong>: o visitante sai do site
+        com a conversa aberta no celular, sem precisar procurar o seu contato.
+      </p>
+      <p>
+        Quando a conversa precisa de gente, ela chega no
+        <a href="/recursos/multiatendimento-whatsapp">Inbox do time</a> com o trabalho já
+        feito: nome, telefone, o que a pessoa quis, de onde veio e o histórico do fluxo.
+        <strong> Ninguém pergunta de novo o que o cliente já respondeu.</strong>
+      </p>
+
+      <!-- VISUAL E: a conversa entregue pro time -->
+      <div class="au-panel au-handoff">
+        <div class="au-winbar"><span></span><span></span><span></span><em>app.omnikora.com.br · Inbox</em></div>
+        <div class="au-handoff-head">
+          <span class="au-av">B</span>
+          <span class="au-hname">Bruna Dias</span>
+          <span class="au-tag au-tag-src">Veio do site</span>
+          <span class="au-tag au-tag-bot">Fluxo concluído</span>
+        </div>
+        <div class="au-handoff-body">
+          <div class="au-chat">
+            <p class="au-msg au-msg-in">Oi! Vi que vocês atendem clínica. Quanto custa?</p>
+            <p class="au-msg au-msg-out">Claro! Antes, como posso te chamar?</p>
+            <p class="au-msg au-msg-in">Bruna</p>
+            <p class="au-msg au-msg-out">Prazer, Bruna! Qual o seu WhatsApp com DDD?</p>
+            <p class="au-msg au-msg-in">(11) 98765-4321</p>
+            <p class="au-msg au-msg-out">Pronto! Já te chamei nesse número 👍</p>
+            <p class="au-step"><span></span>Disparar no WhatsApp · <b>enviado</b></p>
           </div>
-          <figcaption>Recepção, coleta, espera e encaminhamento em uma jornada visual.</figcaption>
-        </figure>
+          <aside class="au-collected">
+            <h3>O que a automação já sabe</h3>
+            <dl>
+              <div><dt>Nome</dt><dd>Bruna Dias</dd></div>
+              <div><dt>WhatsApp</dt><dd>(11) 98765-4321</dd></div>
+              <div><dt>Interesse</dt><dd>Plano para clínica</dd></div>
+              <div><dt>Origem</dt><dd>Widget · página de preços</dd></div>
+              <div><dt>Status</dt><dd class="au-ok">conversa aberta no WhatsApp ✓</dd></div>
+            </dl>
+          </aside>
+        </div>
       </div>
-    </section>
 
-    <section class="au-capabilities">
-      <div class="au-shell">
-        <div class="au-heading au-heading-light" data-reveal>
-          <p class="au-section-label">Construtor visual</p>
-          <h2>Monte cada etapa sem transformar a operação em código.</h2>
-          <p>Combine blocos, conecte decisões e enxergue a jornada inteira antes de publicar.</p>
-        </div>
-        <div class="au-bento">
-          <article class="au-bento-featured" data-reveal>
-            <div>
-              <span class="au-mini-label">Kora Studio</span>
-              <h3>Uma tela para desenhar toda a conversa.</h3>
-              <p>Do ponto de entrada à conclusão do atendimento, cada passo fica claro, editável e conectado.</p>
-            </div>
-            <div class="au-mini-canvas" aria-hidden="true">
-              <span class="node node-a">Entrada</span><i class="line line-a"></i><span class="node node-b">Menu</span><i class="line line-b"></i><span class="node node-c">Mensagem</span>
-            </div>
-          </article>
-          {capabilities.map((item) => (
-            <article class="au-capability" data-reveal>
-              <span>{item.n}</span><h3>{item.title}</h3><p>{item.text}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
+      <h2>Kora, ManyChat, BotConversa ou Kommo: como comparar</h2>
+      <p>
+        Quase toda ferramenta de automação entrega a mesma promessa na página inicial.
+        A diferença aparece na pergunta que ninguém faz na hora da demonstração:
+        <strong> o que acontece depois que o fluxo termina?</strong> Se a conversa some
+        num painel que o seu time não usa, a automação virou mais uma aba aberta.
+      </p>
 
-    <section id="whatsapp" class="au-handoff">
-      <div class="au-shell">
-        <div class="au-handoff-copy" data-reveal>
-          <span class="au-kicker au-kicker-whatsapp">WhatsApp + atendimento humano</span>
-          <h2>A automação prepara. Sua equipe continua.</h2>
-          <p>Nem toda conversa precisa terminar em um robô. A Kora reúne dados, organiza o contexto e entrega o contato para o time continuar com menos perguntas repetidas.</p>
+      <div class="au-versus">
+        <div>
+          <h3>Quem compara com o ManyChat</h3>
+          <p>
+            Nasceu na automação de Instagram e Facebook Messenger e é onde muita gente
+            começa. A dúvida costuma ser a mesma: o fluxo funciona, mas o atendimento
+            humano acontece em outro lugar, e a cobrança vem em dólar.
+          </p>
         </div>
-        <figure class="au-handoff-figure" data-reveal>
-          <div class="au-product-window au-product-window-dark">
-            <img src="/recursos/automacoes/inbox-handoff-anonimizado-kora.webp" width="1728" height="910" loading="lazy" decoding="async" alt="Conversa iniciada no site e encaminhada automaticamente para atendimento no WhatsApp" />
-          </div>
-          <figcaption><span aria-hidden="true">✓</span> Exemplo demonstrativo · dados pessoais anonimizados.</figcaption>
-        </figure>
+        <div>
+          <h3>Quem compara com o BotConversa</h3>
+          <p>
+            Também é brasileiro e cobre bem o WhatsApp. A conversa passa a ser sobre
+            alcance: quem precisa de Instagram e de um widget no site quer os três
+            gatilhos no mesmo construtor, não uma ferramenta por canal.
+          </p>
+        </div>
+        <div>
+          <h3>Quem compara com o Kommo</h3>
+          <p>
+            Vem do lado do CRM (o antigo amoCRM) e conecta mensageiros ao funil. Aqui a
+            pergunta é o inverso: além do funil, o time consegue atender no mesmo número,
+            com privacidade entre atendentes e histórico junto do card?
+          </p>
+        </div>
       </div>
-    </section>
 
-    <section class="au-alternative">
-      <div class="au-shell au-alternative-grid">
-        <div data-reveal>
-          <p class="au-section-label">Escolha com contexto</p>
-          <h2>Procurando uma alternativa ao ManyChat?</h2>
-          <p>Se você está comparando ferramentas de automação para Instagram, avalie mais do que uma lista isolada de gatilhos. Veja como Instagram, WhatsApp, widget do site, histórico e atendimento humano trabalham juntos na sua operação.</p>
-          <p class="au-note">Os recursos disponíveis podem variar por canal, integração, plano e regras da Meta. Em uma demonstração, você compara a Kora com as necessidades reais do seu negócio.</p>
-        </div>
-        <div class="au-compare" data-reveal>
-          <h3>O que vale comparar</h3>
-          <ul>
-            <li><b>Instagram</b><span>Gatilhos, Direct e qualificação</span></li>
-            <li><b>WhatsApp</b><span>Templates, regras e handoff humano</span></li>
-            <li><b>Site</b><span>Widget, recepção e encaminhamento</span></li>
-            <li><b>Operação</b><span>Inbox, contatos e contexto da equipe</span></li>
-            <li><b>Suporte</b><span>Implantação e atendimento em português</span></li>
-          </ul>
-        </div>
-      </div>
-    </section>
+      <p>
+        Nenhuma delas é ruim, e recurso muda com o tempo. Por isso o quadro abaixo não
+        finge saber o que a concorrência faz hoje: ele lista <strong>as perguntas que
+        valem para qualquer ferramenta</strong>, com a resposta da Kora do lado.
+      </p>
 
-    <section class="au-how">
-      <div class="au-shell">
-        <div class="au-heading" data-reveal>
-          <p class="au-section-label">Comece pelo objetivo</p>
-          <h2>Como criar uma automação na Kora.</h2>
-        </div>
-        <ol class="au-how-grid">
-          <li data-reveal><span>1</span><h3>Escolha a entrada</h3><p>Defina se o fluxo começa no Instagram, WhatsApp ou widget do site.</p></li>
-          <li data-reveal><span>2</span><h3>Monte a jornada</h3><p>Adicione mensagens, perguntas, menus, condições e ações.</p></li>
-          <li data-reveal><span>3</span><h3>Conecte a equipe</h3><p>Decida quando a automação resolve e quando uma pessoa assume.</p></li>
-          <li data-reveal><span>4</span><h3>Publique e evolua</h3><p>Coloque no ar e refine o fluxo a partir das conversas reais.</p></li>
-        </ol>
+      <div class="au-tablewrap">
+        <table class="au-table">
+          <thead>
+            <tr><th scope="col">O que olhar</th><th scope="col">A pergunta que importa</th><th scope="col">Na Kora</th></tr>
+          </thead>
+          <tbody>
+            {comparativo.map((r) => (
+              <tr><th scope="row">{r.dim}</th><td>{r.pergunta}</td><td>{r.kora}</td></tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </section>
 
-    <section class="au-faq" id="faq">
-      <div class="au-shell au-faq-grid">
-        <div class="au-faq-intro" data-reveal>
-          <p class="au-section-label">Perguntas frequentes</p>
-          <h2>Automação sem respostas genéricas.</h2>
-          <p>O essencial para entender como Instagram, WhatsApp e site entram na mesma jornada.</p>
-        </div>
-        <div class="au-faq-list">
-          {faqs.map((item, index) => (
-            <details data-reveal open={index === 0}>
-              <summary>{item.q}<span aria-hidden="true"></span></summary>
-              <p>{item.a}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
+      <p>
+        Na Kora, automação e atendimento são o mesmo produto: o fluxo entrega a conversa
+        pro time no lugar onde ele já trabalha, com
+        <a href="/recursos/crm-whatsapp">funil de vendas</a>,
+        <a href="/recursos/agendamento-whatsapp">agenda</a> e
+        <a href="/recursos/atendimento-ia-whatsapp">atendente com IA</a> na mesma conta.
+      </p>
+      <p class="au-note">
+        Os recursos disponíveis variam por canal, integração, plano e pelas regras da Meta,
+        e o mesmo vale para as outras ferramentas citadas: confirme na fonte antes de
+        decidir. Numa demonstração a gente monta um fluxo com o seu caso na frente.
+      </p>
 
-    <section class="au-final">
-      <div class="au-shell au-final-card" data-reveal>
-        <div><p class="au-section-label">Vamos desenhar seu fluxo?</p><h2>Veja como a automação funcionaria no seu negócio.</h2><p>Conte como seus clientes chegam. A gente mostra uma jornada entre Instagram, WhatsApp e site usando a Kora.</p></div>
-        <a class="au-button au-button-primary" href={waLink("Quero ver como as automações da Kora funcionariam no meu negócio.")} target="_blank" rel="noopener noreferrer">Agendar uma demonstração<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+      <h2>Perguntas frequentes</h2>
+      <div class="au-faq">
+        {faqs.map((item, index) => (
+          <details open={index === 0}>
+            <summary>{item.q}<span aria-hidden="true"></span></summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
       </div>
-    </section>
+
+      <div class="mt-10 rounded-2xl bg-slate-50 border border-slate-200 p-6 sm:p-8 text-center">
+        <p class="text-lg font-bold text-slate-900">Traga um caso e a gente desenha o fluxo na sua frente.</p>
+        <p class="text-sm text-slate-600 mt-1.5">Demonstração gratuita · sem compromisso.</p>
+        <a href={waLink("Quero ver como as automações da Kora funcionariam no meu negócio.")} target="_blank" rel="noopener noreferrer"
+          class="mt-5 inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-7 py-3.5 rounded-xl text-sm transition-colors shadow-sm">
+          {BRAND.whatsappCta}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+    </article>
   </main>
 
   <Footer />
@@ -280,10 +367,123 @@ const faqSchema = {
 </Layout>
 
 <style>
-  .au-shell{width:min(100% - 3rem,74rem);margin-inline:auto}.au-hero{position:relative;overflow:hidden;background:#080b19;color:#fff;padding:8.75rem 0 5.75rem}.au-hero-grid{position:absolute;inset:0;opacity:.07;background-image:linear-gradient(rgba(255,255,255,.7) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.7) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 80% 80% at 75% 25%,#000,transparent)}.au-glow{position:absolute;border-radius:999px;filter:blur(90px);pointer-events:none}.au-glow-a{width:34rem;height:34rem;background:rgba(0,74,221,.22);right:-6rem;top:-10rem}.au-glow-b{width:22rem;height:22rem;background:rgba(77,108,255,.12);left:10%;bottom:-15rem}.au-hero-layout{position:relative;display:grid;grid-template-columns:.88fr 1.12fr;gap:4.5rem;align-items:center}.au-breadcrumb{display:flex;gap:.5rem;color:#94a3b8;font-size:.75rem;margin-bottom:1.5rem}.au-breadcrumb a:hover{color:#fff}.au-eyebrow,.au-kicker{display:inline-flex;align-items:center;gap:.55rem;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.16em}.au-eyebrow{color:#93b4ff}.au-eyebrow>span{width:.45rem;height:.45rem;border-radius:50%;background:#4c7dff;box-shadow:0 0 0 5px rgba(76,125,255,.12)}.au-hero h1{font-size:clamp(3rem,5.3vw,5rem);line-height:.98;letter-spacing:-.055em;margin-top:1.35rem;font-weight:750}.au-hero h1 em{display:block;color:#82a8ff;font-style:normal}.au-hero-copy>p:not(.au-proofline){max-width:38rem;color:#cbd5e1;font-size:1.08rem;line-height:1.72;margin-top:1.65rem}.au-actions{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-top:2rem}.au-button{min-height:3.15rem;display:inline-flex;align-items:center;justify-content:center;gap:.65rem;border-radius:.8rem;padding:.8rem 1.2rem;font-size:.88rem;font-weight:700;transition:transform .2s ease,background .2s ease,color .2s ease,box-shadow .2s ease}.au-button:hover{transform:translateY(-2px)}.au-button:focus-visible,.au-channel-card:focus-visible,summary:focus-visible{outline:3px solid #82a8ff;outline-offset:3px}.au-button svg,.au-channel-card svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.au-button-primary{background:#0759f3;color:#fff;box-shadow:0 12px 30px rgba(0,74,221,.28)}.au-button-primary:hover{background:#1768ff}.au-button-ghost{border:1px solid rgba(255,255,255,.18);color:#dbeafe;background:rgba(255,255,255,.04)}.au-button-ghost:hover{background:rgba(255,255,255,.09)}.au-proofline{display:flex;gap:1.15rem;color:#94a3b8;font-size:.7rem!important;margin-top:1.4rem!important}.au-proofline span{position:relative}.au-proofline span+span:before{content:"";position:absolute;left:-.62rem;top:50%;width:3px;height:3px;background:#475569;border-radius:50%}.au-browser,.au-product-window{overflow:hidden;border-radius:1.15rem;background:#fff}.au-browser-dark{border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px -30px rgba(0,0,0,.8),0 0 0 8px rgba(255,255,255,.025);transform:perspective(1400px) rotateY(-3deg) rotateX(1deg)}.au-browserbar{height:2.1rem;background:#11182a;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:.35rem;padding:0 .8rem}.au-browserbar i{width:.48rem;height:.48rem;border-radius:50%;background:#334155}.au-browserbar i:first-child{background:#fb7185}.au-browserbar i:nth-child(2){background:#fbbf24}.au-browserbar i:nth-child(3){background:#34d399}.au-browserbar span{font-size:.6rem;color:#64748b;margin-left:.45rem}.au-browser img,.au-product-window img{display:block;width:100%;height:auto}.au-hero-visual{position:relative}.au-flow-tag{position:absolute;display:flex;align-items:center;gap:.55rem;background:rgba(15,23,42,.92);border:1px solid rgba(147,180,255,.28);border-radius:.8rem;padding:.55rem .7rem;box-shadow:0 14px 30px rgba(0,0,0,.35);backdrop-filter:blur(10px)}.au-flow-tag b{display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:.45rem;background:#0759f3;font-size:.65rem}.au-flow-tag span{font-size:.62rem;line-height:1.2;color:#cbd5e1;font-weight:650}.au-flow-tag-a{left:-1.8rem;top:27%}.au-flow-tag-b{left:43%;bottom:-1.6rem}.au-flow-tag-c{right:-1.5rem;top:37%}.au-definition{background:#fff;border-bottom:1px solid #e2e8f0;padding:3rem 0}.au-definition-grid{display:grid;grid-template-columns:.35fr 1fr;gap:3rem;align-items:start}.au-section-label{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.16em;color:#0759f3}.au-definition h2,.au-heading h2,.au-copy h2,.au-handoff h2,.au-alternative h2,.au-faq h2,.au-final h2{font-size:clamp(2.1rem,4vw,3.6rem);line-height:1.05;letter-spacing:-.045em;font-weight:750;color:#0f172a}.au-definition h2{font-size:clamp(1.75rem,3vw,2.5rem)}.au-definition p:not(.au-section-label){font-size:1.08rem;line-height:1.75;color:#475569;max-width:48rem;margin-top:1rem}.au-channel-nav{background:#fff;padding:1.25rem 0 0}.au-channel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}.au-channel-card{display:grid;grid-template-columns:auto 1fr auto;gap:.85rem;align-items:center;border:1px solid #e2e8f0;border-radius:1rem;padding:1rem;background:#fff;transition:.2s ease}.au-channel-card:hover{border-color:#93b4ff;transform:translateY(-2px);box-shadow:0 14px 35px -25px rgba(0,74,221,.5)}.au-channel-index{font-size:.62rem;font-weight:800;color:#0759f3}.au-channel-card b,.au-channel-card small{display:block}.au-channel-card b{color:#0f172a;font-size:.9rem}.au-channel-card small{color:#64748b;font-size:.7rem;margin-top:.15rem}.au-channel-card svg{color:#0759f3}.au-section{padding:7.5rem 0}.au-section-instagram{background:#fff}.au-split{display:grid;grid-template-columns:.85fr 1.25fr;gap:5rem;align-items:center}.au-split-reverse{grid-template-columns:1.2fr .8fr}.au-split-reverse>.au-copy{order:2}.au-kicker{padding:.45rem .65rem;border-radius:999px;margin-bottom:1.15rem}.au-kicker-instagram{color:#be185d;background:#fdf2f8;border:1px solid #fbcfe8}.au-kicker-site{color:#0759f3;background:#eff6ff;border:1px solid #bfdbfe}.au-kicker-whatsapp{color:#6ee7b7;background:rgba(16,185,129,.1);border:1px solid rgba(52,211,153,.2)}.au-copy>p,.au-handoff-copy>p,.au-alternative p,.au-faq-intro>p:not(.au-section-label),.au-final p{font-size:1.04rem;line-height:1.75;color:#64748b;margin-top:1.25rem}.au-checklist{display:grid;gap:1rem;margin-top:1.7rem}.au-checklist li{display:flex;gap:.8rem;align-items:flex-start}.au-checklist li>span{width:1.15rem;height:1.15rem;border-radius:50%;margin-top:.12rem;background:#e8efff;position:relative;flex:none}.au-checklist li>span:after{content:"";position:absolute;width:.36rem;height:.65rem;border-right:2px solid #0759f3;border-bottom:2px solid #0759f3;transform:rotate(45deg);left:.4rem;top:.17rem}.au-checklist b,.au-checklist small{display:block}.au-checklist b{font-size:.9rem;color:#0f172a}.au-checklist small{font-size:.78rem;color:#64748b;line-height:1.45;margin-top:.18rem}.au-product-window{border:1px solid #dbe2ea;box-shadow:0 28px 70px -34px rgba(15,23,42,.35)}.au-product-figure figcaption,.au-handoff-figure figcaption{font-size:.7rem;color:#64748b;margin-top:.8rem;text-align:center}.au-flow-section{padding:7rem 0;background:#f5f8ff;border-block:1px solid #dfe8ff}.au-heading{max-width:46rem}.au-heading>p:not(.au-section-label){font-size:1rem;line-height:1.7;color:#64748b;margin-top:1rem}.au-heading h2{margin-top:.85rem}.au-flowline{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem;margin-top:3.3rem}.au-flowline:before{content:"";position:absolute;left:7%;right:7%;top:1.15rem;height:1px;background:linear-gradient(90deg,#82a8ff,#cbd5e1,#82a8ff)}.au-flowline li{position:relative;padding-top:3.5rem}.au-flowline li>span{position:absolute;top:0;left:0;width:2.35rem;height:2.35rem;display:grid;place-items:center;border-radius:.72rem;background:#0759f3;color:#fff;font-size:.67rem;font-weight:800;box-shadow:0 0 0 7px #f5f8ff}.au-flowline b,.au-flowline small{display:block}.au-flowline b{font-size:.9rem;color:#0f172a}.au-flowline small{font-size:.75rem;line-height:1.45;color:#64748b;margin-top:.3rem;max-width:9rem}.au-section-site{background:#fbfdff}.au-inline-flow{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-top:1.7rem}.au-inline-flow span{font-size:.7rem;font-weight:750;color:#0f172a;border:1px solid #dbe2ea;background:#fff;padding:.45rem .6rem;border-radius:.55rem}.au-inline-flow i{font-style:normal;color:#82a8ff}.au-capabilities{padding:7.5rem 0;background:#080b19;color:#fff}.au-heading-light h2{color:#fff}.au-heading-light>p:not(.au-section-label){color:#94a3b8}.au-bento{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem;margin-top:3.25rem}.au-bento article{border:1px solid #1e293b;border-radius:1.2rem;background:#0d1222}.au-bento-featured{grid-column:span 3;min-height:20rem;display:grid;grid-template-columns:.75fr 1.25fr;gap:2rem;padding:2rem;align-items:center;overflow:hidden;position:relative}.au-mini-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.15em;color:#82a8ff;font-weight:800}.au-bento-featured h3{font-size:2rem;line-height:1.1;letter-spacing:-.035em;margin-top:.75rem}.au-bento-featured p,.au-capability p{color:#94a3b8;font-size:.83rem;line-height:1.65;margin-top:.75rem}.au-mini-canvas{position:relative;min-height:14rem;border:1px solid #1e293b;border-radius:1rem;background-color:#090d18;background-image:linear-gradient(#172033 1px,transparent 1px),linear-gradient(90deg,#172033 1px,transparent 1px);background-size:28px 28px}.au-mini-canvas .node{position:absolute;background:#fff;color:#0f172a;border-radius:.7rem;padding:.8rem 1rem;font-size:.7rem;font-weight:750;box-shadow:0 15px 35px rgba(0,0,0,.25)}.node-a{left:8%;top:38%}.node-b{left:40%;top:18%}.node-c{right:7%;bottom:22%}.au-mini-canvas .line{position:absolute;height:2px;background:#567dd7;transform-origin:left center}.line-a{left:24%;top:42%;width:21%;transform:rotate(-14deg)}.line-b{left:54%;top:36%;width:25%;transform:rotate(28deg)}.au-capability{padding:1.45rem;min-height:12rem}.au-capability>span{display:block;font-size:.62rem;color:#4c7dff;font-weight:800}.au-capability h3{font-size:1rem;margin-top:1.35rem}.au-handoff{padding:7.5rem 0;background:#0c1020;color:#fff}.au-handoff-copy{display:grid;grid-template-columns:.55fr 1.15fr;gap:2rem;align-items:end;margin-bottom:3rem}.au-handoff h2{color:#fff}.au-handoff-copy>p{color:#94a3b8;margin:0}.au-product-window-dark{border-color:#26324c;box-shadow:0 45px 90px -40px rgba(0,0,0,.9)}.au-handoff-figure figcaption{color:#94a3b8}.au-handoff-figure figcaption span{color:#34d399;margin-right:.3rem}.au-alternative{padding:7rem 0;background:#fff}.au-alternative-grid{display:grid;grid-template-columns:1fr .8fr;gap:6rem;align-items:start}.au-alternative h2{margin-top:.85rem}.au-alternative .au-note{font-size:.78rem;padding:1rem 1.1rem;border-left:3px solid #82a8ff;background:#f8fafc}.au-compare{border:1px solid #e2e8f0;border-radius:1.25rem;padding:1.5rem;box-shadow:0 25px 60px -42px rgba(15,23,42,.45)}.au-compare h3{font-size:1rem;color:#0f172a;margin-bottom:.6rem}.au-compare li{display:grid;grid-template-columns:.6fr 1fr;gap:1rem;padding:.85rem 0;border-top:1px solid #e2e8f0;font-size:.78rem}.au-compare b{color:#0f172a}.au-compare span{color:#64748b}.au-how{padding:7rem 0;background:#f8fafc;border-block:1px solid #e2e8f0}.au-how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-top:3rem}.au-how-grid li{background:#fff;border:1px solid #e2e8f0;border-radius:1rem;padding:1.4rem}.au-how-grid li>span{display:grid;place-items:center;width:2.3rem;height:2.3rem;background:#eaf0ff;color:#0759f3;border-radius:.7rem;font-size:.7rem;font-weight:800}.au-how-grid h3{font-size:.95rem;color:#0f172a;margin-top:1.4rem}.au-how-grid p{font-size:.78rem;line-height:1.55;color:#64748b;margin-top:.55rem}.au-faq{padding:7rem 0;background:#fff}.au-faq-grid{display:grid;grid-template-columns:.65fr 1fr;gap:6rem;align-items:start}.au-faq-intro{position:sticky;top:7rem}.au-faq-intro h2{margin-top:.85rem}.au-faq-list details{border-bottom:1px solid #e2e8f0;padding:0}.au-faq-list summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;cursor:pointer;min-height:4.4rem;color:#0f172a;font-size:.95rem;font-weight:700}.au-faq-list summary::-webkit-details-marker{display:none}.au-faq-list summary span{width:1.1rem;height:1.1rem;position:relative;flex:none}.au-faq-list summary span:before,.au-faq-list summary span:after{content:"";position:absolute;inset:50% 0 auto;height:2px;background:#0759f3}.au-faq-list summary span:after{transform:rotate(90deg);transition:transform .2s}.au-faq-list details[open] summary span:after{transform:rotate(0)}.au-faq-list details p{font-size:.86rem;line-height:1.7;color:#64748b;padding:0 2.5rem 1.3rem 0}.au-final{padding:2rem 0 7rem;background:#fff}.au-final-card{display:grid;grid-template-columns:1fr auto;gap:3rem;align-items:center;background:#eef3ff;border:1px solid #d8e4ff;border-radius:1.5rem;padding:3rem}.au-final h2{font-size:clamp(2rem,3.5vw,3rem);margin-top:.7rem;max-width:46rem}.au-final p:not(.au-section-label){max-width:43rem;font-size:.95rem}.au-final .au-button{white-space:nowrap}
+  /* Prosa editorial — mesma métrica das outras páginas de /recursos */
+  .au-prose { color:#334155; font-size:1.125rem; line-height:1.85; }
+  .au-prose .au-lead { font-size:1.3rem; line-height:1.6; color:#1e293b; font-weight:500; margin-bottom:2rem; }
+  .au-prose h2 { font-family:var(--font-display); font-size:1.875rem; font-weight:700; letter-spacing:-0.02em; margin-top:3rem; margin-bottom:1.1rem; color:#0f172a; line-height:1.2; }
+  .au-prose p { margin-bottom:1.4rem; }
+  .au-prose strong { font-weight:700; color:#0f172a; }
+  .au-prose em { font-style:normal; font-weight:600; color:#003db8; }
+  .au-note { font-size:.9rem; line-height:1.7; color:#64748b; border-left:3px solid var(--color-primary-200); background:#f8fafc; padding:.9rem 1.1rem; border-radius:0 .5rem .5rem 0; }
+  .au-btn-ic :global(svg) { width:18px; height:18px; }
 
-  [data-reveal]{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}[data-reveal].in-view{opacity:1;transform:none}
-  @media(max-width:1023px){.au-hero-layout,.au-split,.au-split-reverse,.au-alternative-grid{grid-template-columns:1fr;gap:3.5rem}.au-hero-copy{max-width:44rem}.au-split-reverse>.au-copy{order:0}.au-hero-visual{max-width:52rem}.au-flow-tag-c{right:-.5rem}.au-handoff-copy{grid-template-columns:1fr;gap:1rem}.au-how-grid{grid-template-columns:repeat(2,1fr)}.au-faq-grid{grid-template-columns:.75fr 1fr;gap:3rem}.au-final-card{grid-template-columns:1fr}.au-final .au-button{justify-self:start}}
-  @media(max-width:767px){.au-shell{width:min(100% - 2rem,74rem)}.au-hero{padding:7.5rem 0 4.5rem}.au-hero h1{font-size:clamp(2.75rem,14vw,4rem)}.au-actions{align-items:stretch}.au-actions .au-button{width:100%}.au-proofline{flex-wrap:wrap}.au-browser-dark{transform:none}.au-flow-tag{display:none}.au-definition-grid{grid-template-columns:1fr;gap:1rem}.au-channel-grid{grid-template-columns:1fr}.au-section,.au-capabilities,.au-handoff{padding:5rem 0}.au-split{gap:2.5rem}.au-flow-section,.au-alternative,.au-how,.au-faq{padding:5rem 0}.au-flowline{grid-template-columns:1fr;gap:0;margin-top:2.5rem}.au-flowline:before{left:1.15rem;right:auto;top:1rem;bottom:1rem;width:1px;height:auto}.au-flowline li{padding:0 0 1.6rem 3.6rem;min-height:4.6rem}.au-flowline li>span{left:0}.au-bento{grid-template-columns:1fr}.au-bento-featured{grid-column:auto;grid-template-columns:1fr;padding:1.3rem}.au-mini-canvas{min-height:12rem}.au-capability{min-height:0}.au-handoff-copy{margin-bottom:2rem}.au-alternative-grid{gap:2.5rem}.au-how-grid{grid-template-columns:1fr}.au-faq-grid{grid-template-columns:1fr;gap:2rem}.au-faq-intro{position:static}.au-final-card{padding:2rem 1.4rem;gap:2rem}.au-final .au-button{width:100%;white-space:normal}.au-inline-flow{align-items:stretch}.au-inline-flow i{display:none}.au-inline-flow span{flex:1 0 45%;text-align:center}.au-product-figure,.au-handoff-figure{margin-inline:-.35rem}.au-product-window{border-radius:.8rem}.au-compare li{grid-template-columns:1fr;gap:.2rem}}
-  @media(prefers-reduced-motion:reduce){[data-reveal]{opacity:1;transform:none;transition:none}.au-button,.au-channel-card{transition:none}.au-button:hover,.au-channel-card:hover{transform:none}}
+  /* Painel (janela de app) — igual ao das páginas irmãs */
+  .au-panel { background:#fff; border:1px solid #e2e8f0; border-radius:1rem; overflow:hidden; box-shadow:0 20px 45px -22px rgba(2,6,23,.25); }
+  .au-winbar { display:flex; align-items:center; gap:.375rem; background:#f8fafc; border-bottom:1px solid #e2e8f0; padding:.6rem .75rem; }
+  .au-winbar > span { width:.6rem; height:.6rem; border-radius:9999px; }
+  .au-winbar > span:nth-child(1){ background:#fb7185 } .au-winbar > span:nth-child(2){ background:#fbbf24 } .au-winbar > span:nth-child(3){ background:#34d399 }
+  .au-winbar em { font-style:normal; font-size:.625rem; color:#94a3b8; font-weight:500; margin-left:.5rem; }
+
+  /* Figura larga: estoura a coluna de texto sem estourar a página */
+  .au-wide { width:min(1060px, calc(100vw - 3rem)); margin:2.5rem 0 2.5rem 50%; transform:translateX(-50%); }
+  .au-wide figcaption { font-size:.78rem; color:#94a3b8; text-align:center; margin-top:.85rem; line-height:1.5; }
+  .au-scroll { overflow-x:auto; scrollbar-width:thin; }
+
+  /* Recorte das screenshots: mostra só a área útil do Kora Studio, em escala legível.
+     Os offsets são fração do recorte (left = x/larguraDoRecorte, top = y/alturaDoRecorte). */
+  .au-crop { position:relative; }
+  .au-crop img { position:absolute; max-width:none; display:block; height:auto; }
+  .au-crop--ig { aspect-ratio:1075/620; min-width:720px; }
+  .au-crop--ig img { width:calc(100% * 1725 / 1075); left:calc(100% * -265 / 1075); top:calc(100% * -105 / 620); }
+  .au-crop--site { aspect-ratio:980/410; min-width:720px; }
+  .au-crop--site img { width:calc(100% * 1727 / 980); left:calc(100% * -370 / 980); top:calc(100% * -280 / 410); }
+
+  /* VISUAL A — as três entradas */
+  .au-entries { margin:2rem 0 2.5rem; display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; }
+  .au-entry { background:#fff; border:1px solid #e2e8f0; border-radius:.85rem; padding:.9rem .95rem; box-shadow:0 1px 2px rgba(2,6,23,.04); }
+  .au-entry-ic { display:inline-flex; } .au-entry-ic :global(svg){ width:1.15rem; height:1.15rem; }
+  .au-entry b { display:block; font-size:.9rem; color:#0f172a; margin-top:.5rem; }
+  .au-entry-tr { display:block; font-size:.72rem; font-weight:700; color:var(--color-primary-600); margin-top:.15rem; }
+  .au-entry em { display:block; font-style:normal; font-weight:400; font-size:.72rem; line-height:1.45; color:#94a3b8; margin-top:.45rem; }
+  .au-entries-foot { grid-column:1/-1; display:flex; align-items:center; gap:.7rem; margin:.35rem 0 0 !important; font-size:.72rem; color:#94a3b8; }
+  .au-entries-foot span { flex:1; height:1px; background:linear-gradient(90deg,transparent,#cbd5e1); }
+  .au-entries-foot span:last-child { background:linear-gradient(90deg,#cbd5e1,transparent); }
+
+  /* VISUAL C — catálogo de passos, uma coluna por grupo do construtor */
+  .au-blocks { display:grid; grid-template-columns:repeat(3,1fr); gap:1.4rem; align-items:start; margin:2rem 0 2.5rem; }
+  .au-bgroup h3 { font-size:.63rem; font-weight:800; text-transform:uppercase; letter-spacing:.14em; color:var(--color-primary-600); margin-bottom:.45rem; }
+  .au-bgroup ul { list-style:none; padding:0; margin:0; }
+  .au-bgroup li { padding:.5rem 0; border-top:1px solid #eef2f7; }
+  .au-bgroup li b { display:block; font-size:.84rem; font-weight:700; color:#0f172a; }
+  .au-bgroup li span { display:block; font-size:.75rem; line-height:1.45; color:#64748b; margin-top:.1rem; }
+
+  /* VISUAL E — a conversa entregue pro time */
+  .au-handoff { margin:2rem 0 2.5rem; }
+  .au-handoff-head { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; padding:.7rem .85rem; border-bottom:1px solid #eef2f7; }
+  .au-av { width:1.6rem; height:1.6rem; border-radius:9999px; background:var(--color-primary-600); color:#fff; font-size:.7rem; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .au-hname { font-size:.85rem; font-weight:700; color:#0f172a; margin-right:.15rem; }
+  .au-tag { font-size:.6rem; font-weight:700; border-radius:9999px; padding:.15rem .5rem; }
+  .au-tag-src { color:var(--color-primary-700); background:var(--color-primary-50); border:1px solid var(--color-primary-100); }
+  .au-tag-bot { color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; }
+  .au-handoff-body { display:grid; grid-template-columns:1fr 260px; gap:1rem; padding:1rem; background:#f8fafc; }
+  .au-chat { display:flex; flex-direction:column; gap:.4rem; }
+  .au-msg { font-size:.8rem; line-height:1.5; border-radius:.7rem; padding:.5rem .7rem; max-width:85%; margin:0 !important; }
+  .au-msg-in { background:#fff; border:1px solid #e2e8f0; color:#334155; align-self:flex-start; border-bottom-left-radius:.2rem; }
+  .au-msg-out { background:var(--color-primary-600); color:#fff; align-self:flex-end; border-bottom-right-radius:.2rem; }
+  /* Marcador de sistema: o passo do fluxo que disparou a conversa no WhatsApp */
+  .au-step { align-self:center; display:inline-flex; align-items:center; gap:.4rem; margin:.35rem 0 0 !important; font-size:.66rem; font-weight:600; color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:9999px; padding:.2rem .6rem; }
+  .au-step span { width:.35rem; height:.35rem; border-radius:9999px; background:#10b981; }
+  .au-step b { color:#047857; font-weight:800; }
+  .au-collected { background:#fff; border:1px solid #e2e8f0; border-radius:.8rem; padding:.85rem; }
+  .au-collected h3 { font-size:.65rem; font-weight:800; text-transform:uppercase; letter-spacing:.12em; color:#94a3b8; margin-bottom:.6rem; }
+  .au-collected dl { margin:0; display:flex; flex-direction:column; gap:.55rem; }
+  .au-collected dt { font-size:.65rem; color:#94a3b8; }
+  .au-collected dd { font-size:.8rem; font-weight:600; color:#0f172a; margin:0; }
+  .au-collected .au-ok { color:#047857; }
+
+  /* Comparativo: três leituras curtas + quadro de perguntas */
+  .au-versus { display:grid; grid-template-columns:repeat(3,1fr); gap:.7rem; margin:2rem 0 2rem; }
+  .au-versus > div { background:#f8fafc; border:1px solid #e2e8f0; border-radius:.9rem; padding:1rem 1.05rem; }
+  .au-versus h3 { font-family:var(--font-display); font-size:.92rem; font-weight:700; color:#0f172a; letter-spacing:-0.01em; margin-bottom:.4rem; }
+  .au-versus p { font-size:.82rem; line-height:1.6; color:#64748b; margin:0 !important; }
+
+  .au-tablewrap { overflow-x:auto; scrollbar-width:thin; margin:1.75rem 0 2rem; border:1px solid #e2e8f0; border-radius:1rem; }
+  .au-table { width:100%; min-width:620px; border-collapse:collapse; background:#fff; }
+  .au-table thead th { text-align:left; font-size:.63rem; font-weight:800; text-transform:uppercase; letter-spacing:.12em; color:#94a3b8; background:#f8fafc; padding:.7rem .9rem; border-bottom:1px solid #e2e8f0; }
+  .au-table tbody th { text-align:left; font-size:.82rem; font-weight:700; color:#0f172a; padding:.75rem .9rem; white-space:nowrap; }
+  .au-table td { font-size:.82rem; line-height:1.55; color:#64748b; padding:.75rem .9rem; vertical-align:top; }
+  .au-table td:last-child { color:#0f172a; font-weight:600; }
+  .au-table tbody tr + tr th, .au-table tbody tr + tr td { border-top:1px solid #eef2f7; }
+
+  .au-prose a:not([class]) { color:var(--color-primary-700); font-weight:600; text-decoration:underline; text-underline-offset:2px; text-decoration-color:var(--color-primary-200); }
+  .au-prose a:not([class]):hover { text-decoration-color:var(--color-primary-600); }
+
+  /* FAQ */
+  .au-faq { margin:1.5rem 0 2.5rem; border-top:1px solid #e2e8f0; }
+  .au-faq details { border-bottom:1px solid #e2e8f0; }
+  .au-faq summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:1rem; cursor:pointer; padding:1.05rem 0; font-size:1rem; font-weight:700; color:#0f172a; line-height:1.4; }
+  .au-faq summary::-webkit-details-marker { display:none; }
+  .au-faq summary > span { position:relative; width:1rem; height:1rem; flex:none; }
+  .au-faq summary > span::before, .au-faq summary > span::after { content:""; position:absolute; inset:50% 0 auto; height:2px; background:var(--color-primary-600); }
+  .au-faq summary > span::after { transform:rotate(90deg); transition:transform .2s ease; }
+  .au-faq details[open] summary > span::after { transform:rotate(0); }
+  .au-faq details p { font-size:.92rem; line-height:1.75; color:#475569; padding:0 2.5rem 1.15rem 0; margin:0 !important; }
+
+  @media (max-width:820px) {
+    .au-handoff-body { grid-template-columns:1fr; }
+    .au-msg { max-width:92%; }
+  }
+  @media (max-width:820px) {
+    .au-versus { grid-template-columns:1fr; }
+  }
+  @media (max-width:640px) {
+    .au-blocks { grid-template-columns:1fr; gap:1rem; }
+  }
+  @media (max-width:560px) {
+    .au-entries { grid-template-columns:1fr; }
+    .au-wide { width:calc(100vw - 3rem); }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .au-faq summary > span::after { transition:none; }
+  }
 </style>

@@ -4,9 +4,9 @@ import Nav from "@/components/Nav.astro"
 import Footer from "@/components/Footer.astro"
 import { BRAND, waLink } from "@/lib/brand"
 
-const title = "CRM para WhatsApp: funil de vendas em Kanban | Kora"
+const title = "Funil de Vendas no WhatsApp: CRM em Kanban | Kora"
 const description =
-  "CRM para WhatsApp da Kora: cada conversa vira um card no funil Kanban, que você arrasta do lead ao ganho com valor, etapa e histórico. Solicite uma demonstração."
+  "CRM para WhatsApp: cada conversa vira um card no funil Kanban que você arrasta do lead ao ganho, com valor, etapa e histórico juntos."
 
 const breadcrumbs = [
   { name: "Início", url: new URL("/", Astro.site).toString() },
@@ -56,7 +56,7 @@ const board: { stage: string; head: string; dot: string; count: number; cards: C
         Seu funil de vendas<br />é o seu <span class="text-primary-400">WhatsApp.</span>
       </h1>
       <p class="text-lg text-slate-300/90 mt-7 leading-relaxed max-w-xl mx-auto">
-        Cada conversa vira um card que você arrasta de "novo contato" até "ganho" —
+        Cada conversa vira um card que você arrasta de "novo contato" até "ganho",
         com valor, etapa e histórico sempre junto da conversa.
       </p>
       <div class="mt-9 flex items-center justify-center gap-4 flex-wrap">
@@ -83,7 +83,7 @@ const board: { stage: string; head: string; dot: string; count: number; cards: C
       <p>
         Colunas por etapa, cartões que você <strong>arrasta e solta</strong>. Vem com
         um funil pronto (Triagem → Lead → Qualificado → Proposta → Ganho → Perdido)
-        que você ajusta como quiser — e dá pra ter <strong>vários funis</strong>
+        que você ajusta como quiser, e dá pra ter <strong>vários funis</strong>
         (Vendas, Suporte, Parcerias) e trocar com um clique.
       </p>
 
@@ -124,7 +124,7 @@ const board: { stage: string; head: string; dot: string; count: number; cards: C
 
       <h2>Cada card é uma conversa de verdade</h2>
       <p>
-        O card não é uma fichinha vazia que alguém preenche depois — é a própria
+        O card não é uma fichinha vazia que alguém preenche depois: é a própria
         conversa do WhatsApp, com tudo o que importa pra fechar à vista:
       </p>
 
@@ -153,12 +153,12 @@ const board: { stage: string; head: string; dot: string; count: number; cards: C
         </ul>
       </div>
 
-      <h2>Arraste pra ganhar — e fica tudo registrado</h2>
+      <h2>Arraste pra ganhar, e fica tudo registrado</h2>
       <p>
         Mover o card pra outra etapa atualiza tudo sozinho. <strong>Ganhar ou perder
         é um clique</strong> (registrando quando e o motivo da perda), e cada
         movimento entra no <strong>histórico da conversa</strong>. De quebra, o
-        estágio do contato é promovido automaticamente — e nunca rebaixado.
+        estágio do contato é promovido automaticamente, e nunca rebaixado.
       </p>
 
       <!-- VISUAL C: histórico da conversa -->
@@ -178,10 +178,10 @@ const board: { stage: string; head: string; dot: string; count: number; cards: C
         Você escolhe até quais etapas aparecem no quadro.
       </p>
 
-      <h2>A gestão vê o time inteiro — em tempo real</h2>
+      <h2>A gestão vê o time inteiro, em tempo real</h2>
       <p>
         Dono, admin ou supervisor enxergam <strong>todas as conversas ativas
-        agrupadas por atendente ou departamento</strong> — um raio-X de quem está com
+        agrupadas por atendente ou departamento</strong>: um raio-X de quem está com
         o quê. O atendente comum vê só o funil dele (mesma <strong>privacidade</strong>
         do inbox, sem vazar cliente entre a equipe). E o quadro <strong>atualiza
         sozinho</strong> quando algo muda.

@@ -1,6 +1,6 @@
 ---
-title: "O Custo Invisível da Demora: Como a lentidão no WhatsApp está destruindo suas vendas"
-description: "Descubra o gargalo que a lentidão no atendimento gera, por que você está perdendo clientes para a concorrência e como a inteligência da Kora transforma a ansiedade do consumidor em vendas imediatas."
+title: "Demora no WhatsApp: o custo invisível que derruba vendas"
+description: "Por que a lentidão no atendimento pelo WhatsApp faz o cliente comprar do concorrente, e o que fazer para responder na hora sem aumentar o time."
 date: 2026-06-02
 category: "Vendas"
 author: "Equipe Kora"

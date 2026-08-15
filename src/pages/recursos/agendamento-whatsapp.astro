@@ -6,7 +6,7 @@ import { BRAND, waLink } from "@/lib/brand"
 
 const title = "Agendamento pelo WhatsApp: agenda online integrada | Kora"
 const description =
-  "Agendamento pelo WhatsApp: o cliente marca, confirma e remarca na conversa. Lembretes automáticos que reduzem faltas, nos canais QR e API oficial. Veja a demonstração."
+  "Agendamento pelo WhatsApp: o cliente marca, confirma e remarca na própria conversa, com lembretes automáticos que derrubam as faltas."
 
 const breadcrumbs = [
   { name: "Início", url: new URL("/", Astro.site).toString() },
@@ -35,7 +35,7 @@ const breadcrumbs = [
       </h1>
       <p class="text-lg text-slate-300/90 mt-7 leading-relaxed max-w-xl mx-auto">
         O cliente marca, confirma e remarca pela própria conversa. Você organiza
-        equipe e horários — e os lembretes automáticos fazem as faltas despencarem.
+        equipe e horários, e os lembretes automáticos fazem as faltas despencarem.
       </p>
       <div class="mt-9 flex items-center justify-center gap-4 flex-wrap">
         <a href={waLink("Quero a Agenda Kora dentro do meu WhatsApp.")} target="_blank" rel="noopener noreferrer"
@@ -61,7 +61,7 @@ const breadcrumbs = [
       <h2>O cliente agenda na própria conversa</h2>
       <p>
         Nada de link externo ou app pra baixar. O cliente pede, a Kora oferece os
-        <strong>horários que realmente existem</strong> em botões, ele toca e pronto —
+        <strong>horários que realmente existem</strong> em botões, ele toca e pronto,
         reserva feita, confirmação na hora.
       </p>
 
@@ -91,7 +91,7 @@ const breadcrumbs = [
         </div>
       </div>
 
-      <h2>Confirma e remarca sozinho — e a falta cai</h2>
+      <h2>Confirma e remarca sozinho, e a falta cai</h2>
       <p>
         Antes do horário, o cliente recebe um lembrete e <strong>confirma ou remarca
         com um toque</strong>. O status muda sozinho, sem atendente, sem IA. Se ele
@@ -127,11 +127,11 @@ const breadcrumbs = [
         Por trás dos botões tem um motor que calcula a disponibilidade real:
         horário de trabalho, capacidade da agenda, reservas já feitas, bloqueios
         (feriados, intervalos), folga entre atendimentos, antecedência mínima e fuso.
-        <strong>A Kora nunca oferece um horário que não dá</strong> — e é a mesma fonte
+        <strong>A Kora nunca oferece um horário que não dá</strong>: e é a mesma fonte
         usada pra agendar e pra remarcar.
       </p>
 
-      <h2>Uma agenda pra cada pessoa — e pra equipe</h2>
+      <h2>Uma agenda pra cada pessoa, e pra equipe</h2>
       <p>
         Cada atendente tem a sua agenda; salas e equipamentos têm agendas
         compartilhadas. Você define serviços (com duração e folga), capacidade
@@ -170,7 +170,7 @@ const breadcrumbs = [
 
       <h2>Funciona nos dois canais</h2>
       <p>
-        Todo o fluxo roda tanto no WhatsApp via QR quanto no número oficial — e no
+        Todo o fluxo roda tanto no WhatsApp via QR quanto no número oficial, e no
         oficial a gente respeita as regras da Meta à risca (já validado em produção):
       </p>
       <div class="ag-channels">
@@ -191,7 +191,7 @@ const breadcrumbs = [
         Confirmou, remarcou ou cancelou? O dono da agenda (e os co-hosts) recebem
         <strong>aviso no sininho + push</strong> no celular, mesmo com o app fechado.
         E os modelos de mensagem (confirmação, lembrete) saem de uma biblioteca pronta,
-        com variáveis como <code class="ag-code">{`{{nome}}`}</code>, <code class="ag-code">{`{{servico}}`}</code> e <code class="ag-code">{`{{hora}}`}</code> inseridas por botão — sem digitar código.
+        com variáveis como <code class="ag-code">{`{{nome}}`}</code>, <code class="ag-code">{`{{servico}}`}</code> e <code class="ag-code">{`{{hora}}`}</code> inseridas por botão, sem digitar código.
       </p>
 
       <h2>Já vem mais por aí</h2>
