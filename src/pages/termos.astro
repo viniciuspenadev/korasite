@@ -4,7 +4,7 @@ import Nav    from "@/components/Nav.astro"
 import Footer from "@/components/Footer.astro"
 import { BRAND } from "@/lib/brand"
 
-const lastUpdate = "27 de maio de 2026"
+const lastUpdate = "29 de novembro de 2026"
 ---
 
 <Layout
@@ -61,6 +61,7 @@ const lastUpdate = "27 de maio de 2026"
           <ul class="space-y-2 pl-5 list-disc marker:text-slate-400">
             <li>Enviar spam, mensagens não solicitadas ou em massa fora do disposto pelo WhatsApp</li>
             <li>Violar as políticas do WhatsApp Business e da Meta Platforms</li>
+            <li>Violar as políticas do Google, incluindo as do Google Ads e do Perfil da Empresa, quando usar as integrações com o Google</li>
             <li>Conduzir atividades ilegais, fraudulentas ou que infrinjam direitos de terceiros</li>
             <li>Tentar acessar dados de outros tenants ou usuários</li>
             <li>Realizar engenharia reversa, copiar ou modificar a plataforma</li>
@@ -69,6 +70,11 @@ const lastUpdate = "27 de maio de 2026"
           <p class="mt-3">
             Bloqueios aplicados pelo próprio WhatsApp/Meta em decorrência de violação das políticas deles são de
             sua responsabilidade.
+          </p>
+          <p class="mt-3">
+            Ao ligar a integração com o Google Ads, você declara que o aviso de privacidade do seu site informa
+            aos seus clientes o uso de dados para medir resultados de anúncios. O Kora envia ao Google apenas o
+            que está descrito na <a href="/privacidade#google" class="text-primary-700 hover:underline font-medium">Política de Privacidade</a>.
           </p>
         </section>
 
@@ -110,7 +116,7 @@ const lastUpdate = "27 de maio de 2026"
           <p>
             Trabalhamos para manter a Kora disponível 24/7. Pode haver janelas de manutenção programada (com
             aviso prévio) ou interrupções emergenciais. Também dependemos de serviços de terceiros (WhatsApp,
-            Meta Ads, provedores de IA, infraestrutura cloud). Indisponibilidades deles podem afetar a Kora.
+            Meta Ads, Google, provedores de IA, infraestrutura cloud). Indisponibilidades deles podem afetar a Kora.
           </p>
         </section>
 

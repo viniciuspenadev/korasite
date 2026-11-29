@@ -4,7 +4,7 @@ import Nav    from "@/components/Nav.astro"
 import Footer from "@/components/Footer.astro"
 import { BRAND } from "@/lib/brand"
 
-const lastUpdate = "27 de maio de 2026"
+const lastUpdate = "29 de novembro de 2026"
 ---
 
 <Layout
@@ -106,13 +106,76 @@ const lastUpdate = "27 de maio de 2026"
             <li><strong class="text-slate-900">Provedor de banco de dados</strong>: servidor localizado no Brasil</li>
             <li><strong class="text-slate-900">Provedores de IA</strong>: quando você usa a Atendente IA, prompts são enviados pra processamento</li>
             <li><strong class="text-slate-900">Gateway de pagamento</strong>: pra processar cobranças</li>
+            <li><strong class="text-slate-900">Google</strong>: só quando você ativa uma integração com o Google (Perfil da Empresa ou Google Ads), nos limites descritos na seção 6</li>
             <li><strong class="text-slate-900">Ferramentas de analytics</strong>: métricas agregadas, sem identificação individual</li>
             <li><strong class="text-slate-900">Autoridades públicas</strong>: quando exigido por lei ou ordem judicial</li>
           </ul>
         </section>
 
+        <section id="google">
+          <h2 class="text-xl font-bold text-slate-900 mb-3">6. Integrações com o Google</h2>
+          <p>
+            As integrações com o Google são opcionais. Só funcionam depois que o dono ou um administrador da
+            sua conta no Kora autoriza uma conta Google. A autorização acontece na tela do próprio Google: o
+            Kora recebe a identificação da conta e uma credencial de acesso, nunca a sua senha.
+          </p>
+
+          <h3 class="text-base font-semibold text-slate-900 mb-2 mt-5">a) Perfil da Empresa no Google</h3>
+          <p>
+            Com a permissão de gerenciar informações comerciais, o Kora identifica a conta, consulta os perfis e
+            as avaliações a que ela tem acesso, mostra o desempenho das unidades que você escolher e publica
+            somente as respostas que você revisar e confirmar. Avaliações, respostas e métricas são consultadas
+            na hora e não viram um arquivo permanente no Kora. Autores de avaliações não são importados para os
+            seus contatos.
+          </p>
+
+          <h3 class="text-base font-semibold text-slate-900 mb-2 mt-5">b) Google Ads</h3>
+          <p class="mb-3">
+            Com as permissões do Google Ads e do Data Manager, o Kora pode:
+          </p>
+          <ul class="space-y-2 pl-5 list-disc marker:text-slate-400">
+            <li>listar as contas do Google Ads a que você tem acesso, para você escolher uma;</li>
+            <li>conferir configurações da conta escolhida, como moeda, fuso e a codificação automática dos cliques;</li>
+            <li>criar ou usar as ações de conversão que vão receber os resultados do Kora;</li>
+            <li>ler o investimento e os resultados por campanha, para mostrar o retorno das campanhas no Kora;</li>
+            <li>avisar o Google Ads quando um contato que chegou por um anúncio do Google vira lead qualificado ou fecha uma venda.</li>
+          </ul>
+          <p class="mt-3">
+            Nesse aviso vão apenas o identificador do clique no anúncio, o tipo de resultado, a data e, numa
+            venda, o valor. Se você ligar a opção, vai também o telefone do contato transformado por uma
+            função de mão única (hash SHA-256) antes de sair do Kora, para ajudar o Google a reconhecer o clique.
+            O Kora nunca envia nome, conteúdo de conversas nem contatos que não chegaram por um anúncio do Google.
+            O Kora não cria, altera nem pausa campanhas, orçamentos ou anúncios.
+          </p>
+          <p class="mt-3">
+            Para saber de qual anúncio veio cada contato, o script do Kora instalado no site da empresa guarda o
+            identificador do clique num cookie do próprio site por até 90 dias. Nos contatos dos seus clientes,
+            a sua empresa é a controladora dos dados e o Kora atua como operador. Cabe à sua empresa informar os
+            próprios clientes sobre esse uso no aviso de privacidade do seu site.
+          </p>
+
+          <h3 class="text-base font-semibold text-slate-900 mb-2 mt-5">c) Guarda, desconexão e uso limitado</h3>
+          <p>
+            A credencial do Google fica cifrada no servidor. O Kora guarda uma identificação protegida da conta,
+            o e-mail mascarado, as escolhas da integração (unidades ou conta do Google Ads) e o registro de cada
+            envio ao Google, com a situação e o motivo. Identificadores de clique que não chegam a virar contato
+            são apagados em até 90 dias. Quando um contato é excluído, os registros ligados a ele também são.
+          </p>
+          <p class="mt-3">
+            Você pode desconectar a integração no Kora a qualquer momento. Isso apaga a credencial e cancela os
+            envios pendentes. Também é possível retirar a autorização em
+            <a href="https://myaccount.google.com/connections" class="text-primary-700 hover:underline font-medium">Conexões da sua Conta Google</a>.
+          </p>
+          <p class="mt-3">
+            O uso e a transferência de informações recebidas das APIs do Google seguem a
+            <a href="https://developers.google.com/terms/api-services-user-data-policy" class="text-primary-700 hover:underline font-medium">Política de Dados do Usuário dos Serviços de API do Google</a>,
+            incluindo os requisitos de Uso Limitado. Esses dados não são vendidos, não são usados para
+            publicidade do Kora e não são usados para treinar modelos de inteligência artificial.
+          </p>
+        </section>
+
         <section>
-          <h2 class="text-xl font-bold text-slate-900 mb-3">6. Cookies</h2>
+          <h2 class="text-xl font-bold text-slate-900 mb-3">7. Cookies</h2>
           <p class="mb-3">Usamos cookies pra:</p>
           <ul class="space-y-2 pl-5 list-disc marker:text-slate-400">
             <li><strong class="text-slate-900">Essenciais</strong> (sessão, login, segurança): não dá pra desligar</li>
@@ -126,7 +189,7 @@ const lastUpdate = "27 de maio de 2026"
         </section>
 
         <section>
-          <h2 class="text-xl font-bold text-slate-900 mb-3">7. Retenção de dados</h2>
+          <h2 class="text-xl font-bold text-slate-900 mb-3">8. Retenção de dados</h2>
           <p>
             Mantemos seus dados ativos enquanto sua conta estiver ativa. Após cancelamento, dados ficam
             disponíveis pra reativação ou exportação por 90 dias. Depois disso, dados são anonimizados ou
@@ -136,7 +199,7 @@ const lastUpdate = "27 de maio de 2026"
         </section>
 
         <section>
-          <h2 class="text-xl font-bold text-slate-900 mb-3">8. Seus direitos</h2>
+          <h2 class="text-xl font-bold text-slate-900 mb-3">9. Seus direitos</h2>
           <p>
             Você tem direito de acessar, corrigir, exportar, anonimizar ou eliminar seus dados pessoais. Os
             detalhes e o procedimento pra exercer cada direito estão na página
@@ -145,7 +208,7 @@ const lastUpdate = "27 de maio de 2026"
         </section>
 
         <section>
-          <h2 class="text-xl font-bold text-slate-900 mb-3">9. Segurança</h2>
+          <h2 class="text-xl font-bold text-slate-900 mb-3">10. Segurança</h2>
           <p>
             Aplicamos medidas técnicas e organizacionais pra proteger seus dados:
           </p>
@@ -160,7 +223,7 @@ const lastUpdate = "27 de maio de 2026"
         </section>
 
         <section>
-          <h2 class="text-xl font-bold text-slate-900 mb-3">10. Transferência internacional</h2>
+          <h2 class="text-xl font-bold text-slate-900 mb-3">11. Transferência internacional</h2>
           <p>
             Alguns provedores que apoiam o serviço (como provedores de inteligência artificial)
             podem processar dados em servidores fora do Brasil. Essas transferências ocorrem apenas pra
@@ -169,7 +232,7 @@ const lastUpdate = "27 de maio de 2026"
         </section>
 
         <section>
-          <h2 class="text-xl font-bold text-slate-900 mb-3">11. Mudanças nesta política</h2>
+          <h2 class="text-xl font-bold text-slate-900 mb-3">12. Mudanças nesta política</h2>
           <p>
             Esta Política pode ser atualizada pra refletir mudanças regulatórias, novos serviços ou
             melhorias de transparência. Mudanças relevantes serão comunicadas com pelo menos 30 dias de
@@ -178,7 +241,7 @@ const lastUpdate = "27 de maio de 2026"
         </section>
 
         <section>
-          <h2 class="text-xl font-bold text-slate-900 mb-3">12. Contato</h2>
+          <h2 class="text-xl font-bold text-slate-900 mb-3">13. Contato</h2>
           <p>
             Encarregado/DPO pela proteção de dados:<br />
             <a href={`mailto:${BRAND.legalEmail}`} class="text-primary-700 hover:underline font-medium">{BRAND.legalEmail}</a>
